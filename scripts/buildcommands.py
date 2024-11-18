@@ -585,10 +585,18 @@ def git_version():
 
 def build_version(extra, cleanbuild):
     version = git_version()
+
     if not version:
-        cleanbuild = False
-        version = "?"
-    elif "dirty" in version:
+        version_file_path = (
+                                pathlib.Path(__file__).parents[1] /
+                                "src" / ".version"
+                            )
+        if version_file_path.exists():
+            version = version_file_path.read_text().strip()
+        else:
+            cleanbuild = False
+            version = "?"
+    elif 'dirty' in version:
         cleanbuild = False
     if not cleanbuild:
         btime = time.strftime("%Y%m%d_%H%M%S")
